@@ -332,6 +332,16 @@ void testLoadEmptyStream(TestInvocation* t) {
   t->verify(!dto, F("Should have failed to load DTO"));
 }
 
+void testReadHighBytes(TestInvocation* t) {
+  t->setName(F("StringStream reads bytes of 0x80 and up"));
+  StringStream ss("A\xC3\xFF");
+  t->verify(ss.read() == 'A', F("first byte"));
+  t->verify(ss.peek() == 0xC3, F("peek should return 0xC3"));
+  t->verify(ss.read() == 0xC3, F("read should return 0xC3"));
+  t->verify(ss.read() == 0xFF, F("0xFF isn't the end of the stream"));
+  t->verify(ss.read() == -1, F("end of the stream"));
+}
+
 void testMemoryBehavior(TestInvocation* t) {
   t->setName(F("StreamableDTO Memory Behavior"));
   StreamableDTO dto;
@@ -402,6 +412,7 @@ void setup() {
     testLoadIntoTypedDTOFreesMemory,
     testRefusedLoadIntoTypedDTOFreesMemory,
     testLoadEmptyStream,
+    testReadHighBytes,
     testMemoryBehavior,
     testDestructionSafety    
   };

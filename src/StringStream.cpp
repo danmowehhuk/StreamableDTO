@@ -71,12 +71,13 @@ int StringStream::availableForWrite() {
 
 int StringStream::read() {
   if (_outStream || _pos >= _length) return -1;
-  return _buffer[_pos++];
+  // As a byte, so one of 0x80 or more isn't negative where char is signed.
+  return static_cast<uint8_t>(_buffer[_pos++]);
 }
 
 int StringStream::peek() {
   if (_outStream || _pos >= _length) return -1;
-  return _buffer[_pos];
+  return static_cast<uint8_t>(_buffer[_pos]);
 }
 
 void StringStream::flush() {
