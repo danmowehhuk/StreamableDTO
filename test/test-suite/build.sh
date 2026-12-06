@@ -16,9 +16,11 @@ while getopts "s" opt; do
   esac
 done
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
 COMPILE_CMD="arduino-cli compile -e -b arduino:avr:mega \
   --libraries ~/Arduino/libraries \
-  --library "$(cd "$(dirname "$0")/../.." && pwd)" \
+  --library \"$REPO_ROOT\" \
   --build-property build.extra_flags=\"-DDEBUG\""
 
 if $SIM_MODE; then
