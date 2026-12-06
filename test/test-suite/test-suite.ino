@@ -342,6 +342,68 @@ void testReadHighBytes(TestInvocation* t) {
   t->verify(ss.read() == -1, F("end of the stream"));
 }
 
+void testStringStreamCapacity(TestInvocation* t) {
+  t->setName(F("StringStream writes up to its capacity"));
+  StringStream ss(4);
+  t->verify(ss.write('a') == 1, F("write a"));
+  t->verify(ss.write('b') == 1, F("write b"));
+  t->verify(ss.write('c') == 1, F("write c"));
+  t->verify(ss.write('d') == 1, F("write d"));
+  t->verify(ss.availableForWrite() == 0, F("no room left"));
+  t->verify(ss.write('e') == 0, F("write past capacity is refused"));
+  t->verify(strcmp(ss.get(), "abcd") == 0, F("content is abcd"));
+  t->verify(ss.available() == 0, F("an output stream has nothing to read"));
+  t->verify(ss.read() == -1, F("an output stream can't be read"));
+}
+
+void testStringStreamToInStream(TestInvocation* t) {
+  t->setName(F("StringStream toInStream() reads what was written"));
+  StringStream ss;
+  ss.write('h');
+  ss.write('i');
+  ss.toInStream();
+  t->verify(ss.available(), F("data is available"));
+  t->verify(ss.read() == 'h', F("first byte"));
+  t->verify(ss.read() == 'i', F("second byte"));
+  t->verify(ss.read() == -1, F("end of the stream"));
+  t->verify(ss.availableForWrite() == 0, F("no longer writable"));
+}
+
+void testStringStreamResetInput(TestInvocation* t) {
+  t->setName(F("StringStream reset() rewinds an input stream"));
+  StringStream ss("ab");
+  ss.read();
+  ss.read();
+  ss.reset();
+  t->verify(ss.read() == 'a', F("reads from the start again"));
+}
+
+void testStringStreamResetOutput(TestInvocation* t) {
+  t->setName(F("StringStream reset() empties an output stream"));
+  StringStream ss;
+  ss.write('a');
+  ss.write('b');
+  ss.reset();
+  t->verify(strcmp(ss.get(), "") == 0, F("content is empty"));
+  t->verify(ss.write('c') == 1, F("still writable"));
+}
+
+void testStringStreamFlashText(TestInvocation* t) {
+  t->setName(F("StringStream reads flash text"));
+  StringStream ss(F("xyz"));
+  t->verify(ss.read() == 'x', F("first byte"));
+  t->verify(ss.read() == 'y', F("second byte"));
+  t->verify(ss.read() == 'z', F("third byte"));
+  t->verify(ss.read() == -1, F("end of the stream"));
+}
+
+void testStringStreamFlush(TestInvocation* t) {
+  t->setName(F("StringStream flush() skips to the end"));
+  StringStream ss("ab");
+  ss.flush();
+  t->verify(ss.read() == -1, F("nothing left to read"));
+}
+
 void testMemoryBehavior(TestInvocation* t) {
   t->setName(F("StreamableDTO Memory Behavior"));
   StreamableDTO dto;
@@ -413,6 +475,12 @@ void setup() {
     testRefusedLoadIntoTypedDTOFreesMemory,
     testLoadEmptyStream,
     testReadHighBytes,
+    testStringStreamCapacity,
+    testStringStreamToInStream,
+    testStringStreamResetInput,
+    testStringStreamResetOutput,
+    testStringStreamFlashText,
+    testStringStreamFlush,
     testMemoryBehavior,
     testDestructionSafety    
   };

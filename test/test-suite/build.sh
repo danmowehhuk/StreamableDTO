@@ -18,6 +18,7 @@ done
 
 COMPILE_CMD="arduino-cli compile -e -b arduino:avr:mega \
   --libraries ~/Arduino/libraries \
+  --library "$(cd "$(dirname "$0")/../.." && pwd)" \
   --build-property build.extra_flags=\"-DDEBUG\""
 
 if $SIM_MODE; then
